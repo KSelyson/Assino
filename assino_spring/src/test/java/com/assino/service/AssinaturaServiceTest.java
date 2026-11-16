@@ -15,6 +15,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 
@@ -64,6 +66,49 @@ class AssinaturaServiceTest {
         assertThat(r.gastosPorCategoria().get("STREAMING")).isEqualByComparingTo("60.00");
         assertThat(r.gastosPorCategoria().get("MUSICA")).isEqualByComparingTo("21.90");
         assertThat(r.gastosPorCategoria().get("OUTROS")).isEqualByComparingTo("5.00");
+        assertThat(r.metaMensal()).isNull();
+    }
+
+    @Test
+    void resumoTrazAMetaDoUsuario() {
+        ana.setMetaMensal(new BigDecimal("50"));
+        when(repository.findByUsuarioIdAndAtivaTrue(1L)).thenReturn(List.of());
+
+        assertThat(service.resumo(EMAIL).metaMensal()).isEqualByComparingTo("50");
+    }
+
+    @Test
+    void historicoContaCadaAssinaturaNosMesesEmQueEstavaAtiva() {
+        Assinatura antiga = assinatura(1L, ana, "10", CategoriaAssinatura.STREAMING);
+        antiga.setDataCriacao(LocalDateTime.of(2026, 1, 15, 0, 0));
+        Assinatura nova = assinatura(2L, ana, "20", CategoriaAssinatura.MUSICA);
+        nova.setDataCriacao(LocalDateTime.of(2026, 10, 1, 0, 0));
+        Assinatura cancelada = assinatura(3L, ana, "5", CategoriaAssinatura.JOGOS);
+        cancelada.setDataCriacao(LocalDateTime.of(2026, 7, 3, 0, 0));
+        cancelada.setAtiva(false);
+        cancelada.setDataCancelamento(LocalDateTime.of(2026, 9, 20, 0, 0));
+        when(repository.findByUsuarioId(1L)).thenReturn(List.of(antiga, nova, cancelada));
+
+        var h = service.historico(EMAIL, 6, YearMonth.of(2026, 11));
+
+        assertThat(h).extracting(g -> g.mes())
+                .containsExactly("2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11");
+        assertThat(h).extracting(g -> g.total().stripTrailingZeros().toPlainString())
+                .containsExactly("10", "15", "15", "15", "30", "30");
+    }
+
+    @Test
+    void desativarRegistraDataDeCancelamentoEReativarLimpa() {
+        Assinatura a = assinatura(5L, ana, "10", CategoriaAssinatura.JOGOS);
+        when(repository.findById(5L)).thenReturn(Optional.of(a));
+        when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        var desativar = new AssinaturaRequest("X", null, BigDecimal.TEN, 1, CategoriaAssinatura.JOGOS, false);
+
+        service.atualizar(5L, desativar, EMAIL);
+        assertThat(a.getDataCancelamento()).isNotNull();
+
+        service.atualizar(5L, new AssinaturaRequest("X", null, BigDecimal.TEN, 1, CategoriaAssinatura.JOGOS, true), EMAIL);
+        assertThat(a.getDataCancelamento()).isNull();
     }
 
     @Test

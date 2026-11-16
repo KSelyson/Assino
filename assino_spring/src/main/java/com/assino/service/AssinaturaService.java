@@ -5,6 +5,7 @@ import com.assino.dto.Dtos.AssinaturaResponse;
 import com.assino.exception.ResourceNotFoundException;
 import com.assino.model.Assinatura;
 import com.assino.model.CategoriaAssinatura;
+import com.assino.model.GastoMensal;
 import com.assino.model.ResumoGastos;
 import com.assino.model.Usuario;
 import com.assino.repository.AssinaturaRepository;
@@ -13,6 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -71,7 +75,8 @@ public class AssinaturaService {
     /** Calcula o total mensal, anual e por categoria das assinaturas ativas. */
     @Transactional(readOnly = true)
     public ResumoGastos resumo(String email) {
-        List<Assinatura> ativas = assinaturaRepository.findByUsuarioIdAndAtivaTrue(idDe(email));
+        Usuario usuario = usuarioService.buscarPorEmail(email);
+        List<Assinatura> ativas = assinaturaRepository.findByUsuarioIdAndAtivaTrue(usuario.getId());
         BigDecimal totalMensal = BigDecimal.ZERO;
         Map<String, BigDecimal> porCategoria = new TreeMap<>();
         for (Assinatura a : ativas) {
@@ -80,7 +85,40 @@ public class AssinaturaService {
             porCategoria.merge(cat, a.getValor(), BigDecimal::add);
         }
         return new ResumoGastos(totalMensal, totalMensal.multiply(BigDecimal.valueOf(12)),
-                ativas.size(), porCategoria);
+                ativas.size(), porCategoria, usuario.getMetaMensal());
+    }
+
+    /** Total mensal dos últimos {@code meses} meses, do mais antigo ao atual. */
+    @Transactional(readOnly = true)
+    public List<GastoMensal> historico(String email, int meses) {
+        return historico(email, meses, YearMonth.now());
+    }
+
+    /**
+     * Uma assinatura conta no mês M se foi criada até M e não estava cancelada antes de M.
+     * shortcut: usa o valor atual da assinatura (mudanças de preço não são registradas) e
+     * assinaturas excluídas somem do histórico; criar uma tabela de lançamentos se precisar disso.
+     */
+    List<GastoMensal> historico(String email, int meses, YearMonth ate) {
+        List<Assinatura> todas = assinaturaRepository.findByUsuarioId(idDe(email));
+        int n = Math.max(1, Math.min(meses, 24));
+        List<GastoMensal> resultado = new ArrayList<>(n);
+        for (YearMonth mes = ate.minusMonths(n - 1); !mes.isAfter(ate); mes = mes.plusMonths(1)) {
+            BigDecimal total = BigDecimal.ZERO;
+            for (Assinatura a : todas) {
+                if (contaNoMes(a, mes)) total = total.add(a.getValor());
+            }
+            resultado.add(new GastoMensal(mes.toString(), total));
+        }
+        return resultado;
+    }
+
+    private boolean contaNoMes(Assinatura a, YearMonth mes) {
+        if (a.getDataCriacao() == null || YearMonth.from(a.getDataCriacao()).isAfter(mes)) return false;
+        if (Boolean.TRUE.equals(a.getAtiva())) return true;
+        // inativas antigas não têm data de cancelamento: usa a última atualização
+        LocalDateTime fim = a.getDataCancelamento() != null ? a.getDataCancelamento() : a.getDataAtualizacao();
+        return fim == null || !YearMonth.from(fim).isBefore(mes);
     }
 
     private void aplicar(Assinatura a, AssinaturaRequest req) {
@@ -89,7 +127,10 @@ public class AssinaturaService {
         a.setValor(req.valor());
         a.setDataCobranca(req.dataCobranca());
         a.setCategoria(req.categoria());
-        a.setAtiva(req.ativa() == null || req.ativa());
+        boolean ativa = req.ativa() == null || req.ativa();
+        if (!ativa && a.getDataCancelamento() == null) a.setDataCancelamento(LocalDateTime.now());
+        if (ativa) a.setDataCancelamento(null);
+        a.setAtiva(ativa);
     }
 
     /** Garante que a assinatura pertence ao usuário logado. */

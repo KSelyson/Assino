@@ -8,6 +8,8 @@ Projeto Integrador (Sistemas de Informação, UNIFACISA). O Assinô ajuda o usu�
 - Cadastro e login com senha criptografada (BCrypt) e autenticação JWT
 - CRUD de assinaturas: nome, descrição, valor, dia de cobrança, categoria e status (ativa/inativa)
 - Painel com gasto mensal, projeção anual, gráfico de gastos por categoria e próximas cobranças
+- Meta de orçamento mensal, com barra de progresso e alerta ao chegar em 80% e ao passar do limite
+- Histórico de gastos dos últimos 6 meses em gráfico, com a linha da meta
 - Filtros por categoria e status, busca por nome
 - Cada usuário só acessa as próprias assinaturas
 - Documentação da API no Swagger
@@ -82,7 +84,9 @@ o CRUD completo pela API e o isolamento entre usuários.
 | GET    | `/api/assinaturas`                    | Lista as assinaturas              |
 | GET    | `/api/assinaturas/ativas`             | Lista só as ativas                |
 | GET    | `/api/assinaturas/categoria/{cat}`    | Filtra por categoria              |
-| GET    | `/api/assinaturas/resumo`             | Totais mensal, anual e por categoria |
+| PUT    | `/api/usuarios/meta`                  | Define a meta mensal (`{"valor": null}` remove) |
+| GET    | `/api/assinaturas/resumo`             | Totais mensal, anual, por categoria e meta |
+| GET    | `/api/assinaturas/historico?meses=6`  | Total gasto em cada um dos últimos meses (1 a 24) |
 | GET    | `/api/assinaturas/{id}`               | Busca uma assinatura              |
 | POST   | `/api/assinaturas`                    | Cria                              |
 | PUT    | `/api/assinaturas/{id}`               | Atualiza                          |

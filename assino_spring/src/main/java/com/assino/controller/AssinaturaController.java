@@ -3,6 +3,7 @@ package com.assino.controller;
 import com.assino.dto.Dtos.AssinaturaRequest;
 import com.assino.dto.Dtos.AssinaturaResponse;
 import com.assino.model.CategoriaAssinatura;
+import com.assino.model.GastoMensal;
 import com.assino.model.ResumoGastos;
 import com.assino.service.AssinaturaService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -43,6 +44,11 @@ public class AssinaturaController {
     @GetMapping("/resumo")
     public ResumoGastos resumo(Principal p) {
         return service.resumo(p.getName());
+    }
+
+    @GetMapping("/historico")
+    public List<GastoMensal> historico(@RequestParam(defaultValue = "6") int meses, Principal p) {
+        return service.historico(p.getName(), meses);
     }
 
     @GetMapping("/{id}")

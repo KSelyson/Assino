@@ -1,12 +1,12 @@
 package com.assino.controller;
 
+import com.assino.dto.Dtos.MetaRequest;
 import com.assino.dto.Dtos.UsuarioResponse;
 import com.assino.service.UsuarioService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 
@@ -24,5 +24,10 @@ public class UsuarioController {
     @GetMapping("/perfil")
     public UsuarioResponse perfil(Principal p) {
         return UsuarioResponse.de(usuarioService.buscarPorEmail(p.getName()));
+    }
+
+    @PutMapping("/meta")
+    public UsuarioResponse definirMeta(@Valid @RequestBody MetaRequest req, Principal p) {
+        return UsuarioResponse.de(usuarioService.definirMeta(p.getName(), req.valor()));
     }
 }

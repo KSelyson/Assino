@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -38,6 +39,10 @@ public class Usuario {
     @NotBlank
     @Column(nullable = false)
     private String senha;
+
+    /** Limite de gasto mensal com assinaturas; nulo = sem meta. */
+    @Column(name = "meta_mensal", precision = 10, scale = 2)
+    private BigDecimal metaMensal;
 
     @Column(name = "data_criacao", updatable = false)
     private LocalDateTime dataCriacao;

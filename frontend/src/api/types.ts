@@ -19,6 +19,7 @@ export interface Usuario {
   id: number;
   nome: string;
   email: string;
+  metaMensal: number | null;
   dataCriacao: string;
 }
 
@@ -41,6 +42,12 @@ export interface ResumoGastos {
   totalAnual: number;
   quantidadeAssinaturas: number;
   gastosPorCategoria: Partial<Record<Categoria, number>>;
+  metaMensal: number | null;
+}
+
+export interface GastoMensal {
+  mes: string; // yyyy-MM
+  total: number;
 }
 
 export interface ErroApi {

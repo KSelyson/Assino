@@ -72,6 +72,18 @@ nav a.active { color: var(--roxo); background: var(--roxo-claro); }
 .lista-simples li { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--borda); }
 .lista-simples li:last-child { border: 0; }
 .lista-simples small { display: block; }
+.meta { margin-bottom: 20px; }
+.historico { margin-top: 20px; }
+.meta-topo { display: flex; justify-content: space-between; align-items: center; }
+.meta-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.meta-form input { max-width: 180px; }
+.barra { height: 10px; background: #eef0f3; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+.barra div { height: 100%; background: var(--ok); border-radius: 99px; transition: width .3s; }
+.barra div.atencao { background: #f59e0b; }
+.barra div.excedido { background: var(--perigo); }
+.alerta { color: var(--perigo); font-weight: 600; font-size: .9rem; }
+.alerta.atencao { color: #b45309; }
+.ok-texto { color: var(--ok); font-size: .9rem; }
 
 /* Assinaturas */
 .cabecalho { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }

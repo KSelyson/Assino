@@ -33,10 +33,15 @@ public final class Dtos {
         }
     }
 
-    public record UsuarioResponse(Long id, String nome, String email, LocalDateTime dataCriacao) {
+    public record UsuarioResponse(Long id, String nome, String email, BigDecimal metaMensal,
+                                  LocalDateTime dataCriacao) {
         public static UsuarioResponse de(Usuario u) {
-            return new UsuarioResponse(u.getId(), u.getNome(), u.getEmail(), u.getDataCriacao());
+            return new UsuarioResponse(u.getId(), u.getNome(), u.getEmail(), u.getMetaMensal(), u.getDataCriacao());
         }
+    }
+
+    /** Valor nulo remove a meta. */
+    public record MetaRequest(@Positive @Digits(integer = 8, fraction = 2) BigDecimal valor) {
     }
 
     public record AssinaturaRequest(

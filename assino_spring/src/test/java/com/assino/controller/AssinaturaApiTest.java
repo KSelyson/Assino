@@ -92,6 +92,36 @@ class AssinaturaApiTest {
     }
 
     @Test
+    void metaMensalEHistorico() throws Exception {
+        String token = registrar();
+        mvc.perform(post("/api/assinaturas").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome":"Netflix","valor":39.90,"dataCobranca":5,"categoria":"STREAMING"}"""))
+                .andExpect(status().isCreated());
+
+        mvc.perform(put("/api/usuarios/meta").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"valor\":30}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.metaMensal").value(30));
+        mvc.perform(get("/api/assinaturas/resumo").header("Authorization", token))
+                .andExpect(jsonPath("$.metaMensal").value(30));
+
+        mvc.perform(put("/api/usuarios/meta").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"valor\":-5}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(put("/api/usuarios/meta").header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"valor\":null}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.metaMensal").doesNotExist());
+
+        mvc.perform(get("/api/assinaturas/historico?meses=3").header("Authorization", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].total").value(0))
+                .andExpect(jsonPath("$[2].total").value(39.90));
+    }
+
+    @Test
     void usuarioNaoVeAssinaturaDeOutro() throws Exception {
         String ana = registrar();
         String bruno = registrar();

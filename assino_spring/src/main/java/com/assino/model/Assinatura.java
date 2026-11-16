@@ -56,6 +56,10 @@ public class Assinatura {
     @Column(name = "data_atualizacao")
     private LocalDateTime dataAtualizacao;
 
+    /** Quando foi desativada; usado no histórico de gastos. */
+    @Column(name = "data_cancelamento")
+    private LocalDateTime dataCancelamento;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;

@@ -10,5 +10,6 @@ public record ResumoGastos(
         BigDecimal totalMensal,
         BigDecimal totalAnual,
         int quantidadeAssinaturas,
-        Map<String, BigDecimal> gastosPorCategoria) {
+        Map<String, BigDecimal> gastosPorCategoria,
+        BigDecimal metaMensal) {
 }
