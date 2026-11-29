@@ -75,6 +75,9 @@ nav a.active { color: var(--roxo); background: var(--roxo-claro); }
 .meta { margin-bottom: 20px; }
 .historico { margin-top: 20px; }
 .meta-topo { display: flex; justify-content: space-between; align-items: center; }
+.metas-titulo { margin: 24px 0 12px; }
+.metas-categorias { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px 32px; }
+.metas-categorias h2 { font-size: .95rem; margin: 0; }
 .meta-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
 .meta-form input { max-width: 180px; }
 .barra { height: 10px; background: #eef0f3; border-radius: 99px; overflow: hidden; margin: 8px 0; }

@@ -1,5 +1,5 @@
 import axios, { AxiosError } from "axios";
-import type { Assinatura, AssinaturaInput, ErroApi, GastoMensal, ResumoGastos, Usuario } from "./types";
+import type { Assinatura, AssinaturaInput, Categoria, ErroApi, GastoMensal, ResumoGastos, Usuario } from "./types";
 
 const TOKEN_KEY = "assino_token";
 
@@ -51,6 +51,8 @@ export const authApi = {
     http.post<{ token: string }>("/auth/registrar", { nome, email, senha }).then((r) => r.data),
   perfil: () => http.get<Usuario>("/usuarios/perfil").then((r) => r.data),
   definirMeta: (valor: number | null) => http.put<Usuario>("/usuarios/meta", { valor }).then((r) => r.data),
+  definirMetaCategoria: (categoria: Categoria, valor: number | null) =>
+    http.put(`/usuarios/metas/${categoria}`, { valor }),
 };
 
 export const assinaturaApi = {

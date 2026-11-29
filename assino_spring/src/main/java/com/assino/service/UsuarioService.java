@@ -1,6 +1,7 @@
 package com.assino.service;
 
 import com.assino.exception.ResourceNotFoundException;
+import com.assino.model.CategoriaAssinatura;
 import com.assino.model.Usuario;
 import com.assino.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,5 +30,14 @@ public class UsuarioService {
         Usuario u = buscarPorEmail(email);
         u.setMetaMensal(valor);
         return usuarioRepository.save(u);
+    }
+
+    /** Define a meta mensal de uma categoria; {@code null} remove a meta. */
+    @Transactional
+    public void definirMetaCategoria(String email, CategoriaAssinatura categoria, BigDecimal valor) {
+        Usuario u = buscarPorEmail(email);
+        if (valor == null) u.getMetasPorCategoria().remove(categoria);
+        else u.getMetasPorCategoria().put(categoria, valor);
+        usuarioRepository.save(u);
     }
 }

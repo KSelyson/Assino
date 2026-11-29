@@ -121,6 +121,36 @@ class AssinaturaApiTest {
                 .andExpect(jsonPath("$[2].total").value(39.90));
     }
 
+    private void definirMetaCategoria(String token, String categoria, String valor, int status) throws Exception {
+        mvc.perform(put("/api/usuarios/metas/" + categoria).header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"valor\":" + valor + "}"))
+                .andExpect(status().is(status));
+    }
+
+    @Test
+    void metasPorCategoriaSaoIndependentesEDeCadaUsuario() throws Exception {
+        String ana = registrar();
+        String bruno = registrar();
+        definirMetaCategoria(ana, "STREAMING", "50", 204);
+        definirMetaCategoria(ana, "MUSICA", "20", 204);
+        definirMetaCategoria(ana, "STREAMING", "60.50", 204);
+        definirMetaCategoria(ana, "STREAMING", "-1", 400);
+        definirMetaCategoria(ana, "INEXISTENTE", "10", 400);
+
+        mvc.perform(get("/api/assinaturas/resumo").header("Authorization", ana))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.metaMensal").isEmpty())
+                .andExpect(jsonPath("$.metasPorCategoria.STREAMING").value(60.50))
+                .andExpect(jsonPath("$.metasPorCategoria.MUSICA").value(20));
+        mvc.perform(get("/api/assinaturas/resumo").header("Authorization", bruno))
+                .andExpect(jsonPath("$.metasPorCategoria").isEmpty());
+
+        definirMetaCategoria(ana, "STREAMING", "null", 204);
+        mvc.perform(get("/api/assinaturas/resumo").header("Authorization", ana))
+                .andExpect(jsonPath("$.metasPorCategoria.STREAMING").doesNotExist())
+                .andExpect(jsonPath("$.metasPorCategoria.MUSICA").value(20));
+    }
+
     @Test
     void usuarioNaoVeAssinaturaDeOutro() throws Exception {
         String ana = registrar();

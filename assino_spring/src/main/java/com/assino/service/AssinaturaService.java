@@ -85,7 +85,8 @@ public class AssinaturaService {
             porCategoria.merge(cat, a.getValor(), BigDecimal::add);
         }
         return new ResumoGastos(totalMensal, totalMensal.multiply(BigDecimal.valueOf(12)),
-                ativas.size(), porCategoria, usuario.getMetaMensal());
+                ativas.size(), porCategoria, usuario.getMetaMensal(),
+                new TreeMap<>(usuario.getMetasPorCategoria()));
     }
 
     /** Total mensal dos últimos {@code meses} meses, do mais antigo ao atual. */

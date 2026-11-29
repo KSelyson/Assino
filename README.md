@@ -9,6 +9,7 @@ Projeto Integrador (Sistemas de Informação, UNIFACISA). O Assinô ajuda o usu�
 - CRUD de assinaturas: nome, descrição, valor, dia de cobrança, categoria e status (ativa/inativa)
 - Painel com gasto mensal, projeção anual, gráfico de gastos por categoria e próximas cobranças
 - Meta de orçamento mensal, com barra de progresso e alerta ao chegar em 80% e ao passar do limite
+- Metas secundárias por categoria, com a mesma barra e os mesmos alertas da meta geral
 - Histórico de gastos dos últimos 6 meses em gráfico, com a linha da meta
 - Filtros por categoria e status, busca por nome
 - Cada usuário só acessa as próprias assinaturas
@@ -85,7 +86,8 @@ o CRUD completo pela API e o isolamento entre usuários.
 | GET    | `/api/assinaturas/ativas`             | Lista só as ativas                |
 | GET    | `/api/assinaturas/categoria/{cat}`    | Filtra por categoria              |
 | PUT    | `/api/usuarios/meta`                  | Define a meta mensal (`{"valor": null}` remove) |
-| GET    | `/api/assinaturas/resumo`             | Totais mensal, anual, por categoria e meta |
+| PUT    | `/api/usuarios/metas/{categoria}`     | Define a meta de uma categoria (`{"valor": null}` remove) |
+| GET    | `/api/assinaturas/resumo`             | Totais mensal, anual, por categoria e metas |
 | GET    | `/api/assinaturas/historico?meses=6`  | Total gasto em cada um dos últimos meses (1 a 24) |
 | GET    | `/api/assinaturas/{id}`               | Busca uma assinatura              |
 | POST   | `/api/assinaturas`                    | Cria                              |

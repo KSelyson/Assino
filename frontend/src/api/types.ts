@@ -43,6 +43,7 @@ export interface ResumoGastos {
   quantidadeAssinaturas: number;
   gastosPorCategoria: Partial<Record<Categoria, number>>;
   metaMensal: number | null;
+  metasPorCategoria: Partial<Record<Categoria, number>>;
 }
 
 export interface GastoMensal {

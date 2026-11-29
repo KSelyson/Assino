@@ -8,6 +8,8 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * Usuário do sistema.
@@ -43,6 +45,15 @@ public class Usuario {
     /** Limite de gasto mensal com assinaturas; nulo = sem meta. */
     @Column(name = "meta_mensal", precision = 10, scale = 2)
     private BigDecimal metaMensal;
+
+    /** Metas secundárias: limite mensal por categoria. */
+    @Builder.Default
+    @ElementCollection
+    @CollectionTable(name = "metas_categoria", joinColumns = @JoinColumn(name = "usuario_id"))
+    @MapKeyEnumerated(EnumType.STRING)
+    @MapKeyColumn(name = "categoria", length = 30)
+    @Column(name = "valor", nullable = false, precision = 10, scale = 2)
+    private Map<CategoriaAssinatura, BigDecimal> metasPorCategoria = new EnumMap<>(CategoriaAssinatura.class);
 
     @Column(name = "data_criacao", updatable = false)
     private LocalDateTime dataCriacao;

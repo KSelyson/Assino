@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Bar, BarChart, Cell, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { assinaturaApi, authApi, mensagemErro } from "../api/client";
 import { CATEGORIAS, type Assinatura, type Categoria, type GastoMensal, type ResumoGastos } from "../api/types";
+import Meta from "../components/Meta";
 import { diasAteCobranca, moeda } from "../utils";
 
 const CORES = ["#7c3aed", "#06b6d4", "#f59e0b", "#10b981", "#ef4444", "#3b82f6", "#ec4899", "#84cc16", "#f97316", "#6b7280"];
@@ -12,9 +13,6 @@ export default function Dashboard() {
   const [lista, setLista] = useState<Assinatura[]>([]);
   const [historico, setHistorico] = useState<GastoMensal[]>([]);
   const [erro, setErro] = useState("");
-  const [editandoMeta, setEditandoMeta] = useState(false);
-  const [metaTexto, setMetaTexto] = useState("");
-  const [erroMeta, setErroMeta] = useState("");
 
   useEffect(() => {
     Promise.all([assinaturaApi.resumo(), assinaturaApi.listar(), assinaturaApi.historico(6)])
@@ -23,15 +21,15 @@ export default function Dashboard() {
   }, []);
 
   async function salvarMeta(valor: number | null) {
-    if (valor !== null && !(valor > 0)) return setErroMeta("Informe um valor maior que zero.");
-    try {
-      const u = await authApi.definirMeta(valor);
-      setResumo((r) => r && { ...r, metaMensal: u.metaMensal });
-      setEditandoMeta(false);
-      setErroMeta("");
-    } catch (e) {
-      setErroMeta(mensagemErro(e));
-    }
+    const u = await authApi.definirMeta(valor);
+    setResumo((r) => r && { ...r, metaMensal: u.metaMensal });
+  }
+
+  async function salvarMetaCategoria(categoria: Categoria, valor: number | null) {
+    await authApi.definirMetaCategoria(categoria, valor);
+    setResumo((r) => r && {
+      ...r, metasPorCategoria: { ...r.metasPorCategoria, [categoria]: valor ?? undefined },
+    });
   }
 
   if (erro) return <p className="erro">{erro}</p>;
@@ -43,7 +41,6 @@ export default function Dashboard() {
   }));
 
   const meta = resumo.metaMensal;
-  const usoMeta = meta ? (resumo.totalMensal / meta) * 100 : 0;
   const nomeMes = (m: string) => {
     const [ano, mes] = m.split("-").map(Number);
     return new Date(ano, mes - 1, 1).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" });
@@ -66,39 +63,15 @@ export default function Dashboard() {
       </div>
 
       <div className="card meta">
-        <div className="meta-topo">
-          <h2>Meta de orçamento mensal</h2>
-          {!editandoMeta && (
-            <button className="btn-link" onClick={() => { setMetaTexto(meta ? String(meta).replace(".", ",") : ""); setEditandoMeta(true); }}>
-              {meta ? "Alterar" : "Definir meta"}
-            </button>
-          )}
+        <Meta titulo="Meta de orçamento mensal" gasto={resumo.totalMensal} meta={meta} onSalvar={salvarMeta}
+          ajuda="Defina um limite de gasto mensal para ser avisado quando passar dele." />
+        <h2 className="metas-titulo">Metas por categoria</h2>
+        <div className="metas-categorias">
+          {(Object.keys(CATEGORIAS) as Categoria[]).map((c) => (
+            <Meta key={c} titulo={CATEGORIAS[c]} gasto={resumo.gastosPorCategoria[c] ?? 0}
+              meta={resumo.metasPorCategoria[c] ?? null} onSalvar={(v) => salvarMetaCategoria(c, v)} />
+          ))}
         </div>
-        {editandoMeta ? (
-          <form className="meta-form" onSubmit={(e) => { e.preventDefault(); salvarMeta(Number(metaTexto.replace(",", "."))); }}>
-            <input inputMode="decimal" placeholder="Ex.: 150,00" aria-label="Valor da meta" value={metaTexto} onChange={(e) => setMetaTexto(e.target.value)} autoFocus />
-            <button className="btn">Salvar</button>
-            {meta && <button type="button" className="btn btn-sec" onClick={() => salvarMeta(null)}>Remover meta</button>}
-            <button type="button" className="btn-link" onClick={() => { setEditandoMeta(false); setErroMeta(""); }}>Cancelar</button>
-          </form>
-        ) : meta ? (
-          <>
-            <p className="muted">{moeda(resumo.totalMensal)} de {moeda(meta)} ({usoMeta.toFixed(0)}%)</p>
-            <div className="barra" role="progressbar" aria-valuenow={Math.round(usoMeta)} aria-valuemin={0} aria-valuemax={100}>
-              <div className={usoMeta > 100 ? "excedido" : usoMeta >= 80 ? "atencao" : ""} style={{ width: `${Math.min(usoMeta, 100)}%` }} />
-            </div>
-            {usoMeta > 100 ? (
-              <p className="alerta">Você passou da meta em {moeda(resumo.totalMensal - meta)}. Reveja suas assinaturas.</p>
-            ) : usoMeta >= 80 ? (
-              <p className="alerta atencao">Atenção: você já usou {usoMeta.toFixed(0)}% da meta.</p>
-            ) : (
-              <p className="ok-texto">Dentro da meta. Ainda restam {moeda(meta - resumo.totalMensal)}.</p>
-            )}
-          </>
-        ) : (
-          <p className="muted">Defina um limite de gasto mensal para ser avisado quando passar dele.</p>
-        )}
-        {erroMeta && <p className="erro">{erroMeta}</p>}
       </div>
 
       <div className="grid-2">
