@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { assinaturaApi, mensagemErro } from "../api/client";
 import { CATEGORIAS, type Assinatura, type AssinaturaInput, type Categoria } from "../api/types";
 import AssinaturaForm from "../components/AssinaturaForm";
+import { CategoriaIcone, CategoriaPicker, corDe } from "../components/Categoria";
 import Modal from "../components/Modal";
 import { moeda } from "../utils";
 
@@ -91,10 +92,6 @@ export default function Assinaturas() {
 
       <div className="card filtros">
         <input placeholder="Buscar..." value={busca} onChange={(e) => setBusca(e.target.value)} />
-        <select value={categoria} onChange={(e) => setCategoria(e.target.value as Categoria | "")}>
-          <option value="">Todas as categorias</option>
-          {Object.entries(CATEGORIAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
         <select value={status} onChange={(e) => setStatus(e.target.value as Status)}>
           <option value="TODAS">Todos os status</option>
           <option value="ATIVAS">Ativas</option>
@@ -105,6 +102,8 @@ export default function Assinaturas() {
           <option value="valor">Ordenar por valor</option>
           <option value="nome">Ordenar por nome</option>
         </select>
+        <CategoriaPicker<Categoria | ""> rotulo="Categoria" opcoes={["", ...(Object.keys(CATEGORIAS) as Categoria[])]}
+          valor={categoria} onChange={setCategoria} />
       </div>
 
       {erro && <p className="erro">{erro}</p>}
@@ -124,10 +123,15 @@ export default function Assinaturas() {
                 {filtrada.map((a) => (
                   <tr key={a.id} className={a.ativa ? "" : "inativa"}>
                     <td>
-                      <strong>{a.nome}</strong>
-                      {a.descricao && <small className="muted bloco">{a.descricao}</small>}
+                      <div className="com-icone">
+                        <CategoriaIcone categoria={a.categoria} />
+                        <div>
+                          <strong>{a.nome}</strong>
+                          {a.descricao && <small className="muted bloco">{a.descricao}</small>}
+                        </div>
+                      </div>
                     </td>
-                    <td><span className="tag">{CATEGORIAS[a.categoria]}</span></td>
+                    <td><span className="tag" style={corDe(a.categoria)}>{CATEGORIAS[a.categoria]}</span></td>
                     <td>{a.dataCobranca}</td>
                     <td>{moeda(a.valor)}</td>
                     <td>

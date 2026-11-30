@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { mensagemErro } from "../api/client";
+import type { Categoria } from "../api/types";
 import { moeda } from "../utils";
+import { CategoriaIcone, corDe } from "./Categoria";
 
 interface Props {
   titulo: string;
+  /** Só nas metas por categoria. */
+  categoria?: Categoria;
   gasto: number;
   meta: number | null;
   ajuda?: string;
@@ -12,7 +16,7 @@ interface Props {
 }
 
 /** Meta de gasto com edição, barra de progresso e alertas. */
-export default function Meta({ titulo, gasto, meta, ajuda, onSalvar }: Props) {
+export default function Meta({ titulo, categoria, gasto, meta, ajuda, onSalvar }: Props) {
   const [editando, setEditando] = useState(false);
   const [texto, setTexto] = useState("");
   const [erro, setErro] = useState("");
@@ -30,9 +34,9 @@ export default function Meta({ titulo, gasto, meta, ajuda, onSalvar }: Props) {
   }
 
   return (
-    <div>
+    <div className={categoria && "meta-categoria"} style={categoria && corDe(categoria)}>
       <div className="meta-topo">
-        <h2>{titulo}</h2>
+        <h2>{categoria && <CategoriaIcone categoria={categoria} />}{titulo}</h2>
         {!editando && (
           <button className="btn-link" aria-label={`${meta ? "Alterar" : "Definir"} meta: ${titulo}`}
             onClick={() => { setTexto(meta ? String(meta).replace(".", ",") : ""); setEditando(true); }}>

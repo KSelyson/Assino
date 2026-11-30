@@ -15,6 +15,19 @@ export const CATEGORIAS: Record<Categoria, string> = {
   OUTROS: "Outros",
 };
 
+export const CORES_CATEGORIA: Record<Categoria, string> = {
+  STREAMING: "#f43f5e",
+  MUSICA: "#16a34a",
+  JOGOS: "#8b5cf6",
+  CLOUD: "#0284c7",
+  SOFTWARE: "#0d9488",
+  EDUCACAO: "#d97706",
+  ALIMENTACAO: "#c2410c",
+  SAUDE: "#db2777",
+  TRANSPORTE: "#2563eb",
+  OUTROS: "#64748b",
+};
+
 export interface Usuario {
   id: number;
   nome: string;

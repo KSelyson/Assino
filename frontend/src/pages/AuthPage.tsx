@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { mensagemErro } from "../api/client";
+import { CATEGORIAS, type Categoria } from "../api/types";
+import { CategoriaIcone } from "../components/Categoria";
 import { useAuth } from "../context/AuthContext";
 
 export default function AuthPage({ modo }: { modo: "login" | "cadastro" }) {
@@ -30,6 +32,9 @@ export default function AuthPage({ modo }: { modo: "login" | "cadastro" }) {
   return (
     <div className="auth">
       <div className="card auth-card">
+        <div className="mosaico" aria-hidden="true">
+          {(Object.keys(CATEGORIAS) as Categoria[]).map((c) => <CategoriaIcone key={c} categoria={c} />)}
+        </div>
         <h1 className="logo grande">Assinô</h1>
         <p className="muted">Controle suas assinaturas e gastos mensais</p>
         <form onSubmit={enviar} className="form">

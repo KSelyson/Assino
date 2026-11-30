@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { CATEGORIAS, type Assinatura, type AssinaturaInput, type Categoria } from "../api/types";
+import { CategoriaPicker } from "./Categoria";
 
 interface Props {
   inicial?: Assinatura | null;
@@ -67,12 +68,8 @@ export default function AssinaturaForm({ inicial, onSalvar, onCancelar }: Props)
           <input type="number" min={1} max={31} value={form.dataCobranca} onChange={(e) => set("dataCobranca", e.target.value)} placeholder="10" />
         </label>
       </div>
-      <label>
-        Categoria
-        <select value={form.categoria} onChange={(e) => set("categoria", e.target.value as Categoria)}>
-          {Object.entries(CATEGORIAS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-      </label>
+      <CategoriaPicker rotulo="Categoria" opcoes={Object.keys(CATEGORIAS) as Categoria[]}
+        valor={form.categoria} onChange={(c) => set("categoria", c)} />
       <label className="check">
         <input type="checkbox" checked={form.ativa} onChange={(e) => set("ativa", e.target.checked)} />
         Assinatura ativa

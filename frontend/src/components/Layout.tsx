@@ -14,7 +14,7 @@ export default function Layout() {
           </nav>
         </div>
         <div className="topbar-dir">
-          <span className="muted">Olá, {usuario?.nome.split(" ")[0]}</span>
+          <span className="ola">Olá, {usuario?.nome.split(" ")[0]}</span>
           <button className="btn btn-ghost" onClick={logout}>Sair</button>
         </div>
       </header>
